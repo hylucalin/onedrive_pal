@@ -11,7 +11,7 @@ OneDrive’s legacy hidden-cache problem persisted for roughly four years, from 
 
 ## 2. Before you start
 
-**Clean up unwanted files online first and let deletions sync. Keep active code, virtual environments and build outputs outside OneDrive.** Preserve your source code and important data before deleting anything; cloud deletions also propagate to synced devices.
+If you store codes in OneDrive folder, make sure to **Clean up unwanted files online first and let deletions sync.** As a rule of thumb, active codes, virtual environments and build outputs lives outside of OneDrive. Preserve your source code and important data before deleting anything.
 
 ## 3. Quick start guide
 
