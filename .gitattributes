@@ -1,0 +1,10 @@
+# Keep local account configuration, inventories and generated state out of exports.
+config.json export-ignore
+.runtime export-ignore
+.env export-ignore
+.env.* export-ignore
+copier-state.js export-ignore
+live-state*.js export-ignore
+*.tmp export-ignore
+.DS_Store export-ignore
+__pycache__ export-ignore

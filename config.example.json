@@ -1,0 +1,13 @@
+{
+  "onedrive_root": "",
+  "source_subfolder": "",
+  "destination": "",
+  "exclude_top_level": [
+    "Shared Files"
+  ],
+  "monitor_interval_seconds": 15,
+  "small_file_workers": 2,
+  "file_mode": true,
+  "port": 8765,
+  "cache_roots": []
+}

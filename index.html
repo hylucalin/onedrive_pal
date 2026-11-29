@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark"><title>OneDrive Pal · Local monitor and copy</title>
+  <link rel="stylesheet" href="styles.css"><script src="copy-progress.js?v=1" defer></script><script src="app.js?v=pal1" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">◒</span><div>OneDrive <span class="brand-light">Pal</span><span class="local-tag">LOCAL ONLY</span></div></div>
+      <div class="connection"><span class="live-dot" id="connection-dot"></span><span id="connection">Connecting</span><span class="clock" id="clock"></span></div>
+    </header>
+    <section class="intro"><div><p class="eyebrow">YOUR MAC / LIVE AVAILABILITY</p><h1>Watch your files arrive.</h1><p class="subtitle">Download progress, remaining time, and space to spare.</p></div><button id="scan-button" class="button">Scan now <span aria-hidden="true">↻</span></button></section>
+    <div class="scope-row"><div class="segmented" role="group" aria-label="Monitoring scope"><button data-scope="" aria-pressed="true">All OneDrive</button><button id="focus-scope" data-scope="" aria-pressed="false" hidden>Configured folder</button></div><span id="scan-status" class="muted">Reading file metadata…</span></div>
+    <div id="error-banner" class="banner" role="status" hidden></div>
+    <section class="hero panel" aria-label="Download progress">
+      <div class="hero-main"><div class="section-heading"><span id="scope-name">All OneDrive</span><span class="status-pill" id="activity-status">INITIAL SCAN</span></div><div class="progress-heading"><span id="percent">—</span><span class="percent-sign">%</span><span class="progress-caption">available on this Mac</span></div><div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div><div class="progress-details"><span><strong id="available-bytes">—</strong> of <span id="total-bytes">—</span></span><span id="file-progress">Counting files…</span></div><p class="cache-summary" id="cache-summary">Reading visible files and local cache</p></div>
+      <div class="eta-box"><span class="eyebrow" id="eta-label">ESTIMATED TIME REMAINING</span><strong id="eta">Learning…</strong><span id="finish-time" class="muted">A few samples will establish the pace.</span><div class="eta-rule"></div><div class="pace-row"><span>Observed completion rate</span><strong id="speed">—</strong></div><p class="measurement-note">Includes matching OneDrive cache data. Transfers can appear in bursts when cached files are committed.</p></div>
+    </section>
+    <section class="panel managed-panel" aria-label="Resumable copy job">
+      <div class="section-heading"><div><p class="eyebrow">LARGEST FIRST · VERIFIED · RESUMABLE</p><h2 id="managed-title">Resumable copy job</h2></div><span class="status-pill" id="managed-status">NOT STARTED</span></div>
+      <p id="managed-phase" class="muted">Configure your paths, run Plan Copy.command, then Start Copy.command. Stop any other copy into the same destination first.</p>
+      <div class="copy-metrics"><strong id="managed-percent">—</strong><span>file data present · includes current transfer</span></div>
+      <progress id="managed-progress" max="100" value="0" aria-label="Estimated regular file data present including current transfer"></progress>
+      <p id="managed-present" class="muted"></p>
+      <progress id="managed-verified-progress" max="100" value="0" aria-label="Fully verified regular file bytes"></progress>
+      <p id="managed-total" class="muted">Copying creates only the parent folders needed for each file.</p>
+      <p id="managed-file" class="material-path"></p>
+      <progress id="managed-file-progress" max="100" value="0" aria-label="Current file phase progress"></progress>
+      <div id="managed-workers" class="staging-items"></div>
+      <p id="managed-current" class="muted"></p><p id="managed-details" class="muted"></p>
+      <p class="staging-note">Reads and verifies existing files before skipping them. New data is written to resumable partial files, verified with SHA-256, then committed. Failures are logged and the next file is attempted. Finder aliases and view metadata are excluded; unsupported symbolic links are reported. Existing mismatched files are retained for review. No source files are changed.</p>
+    </section>
+    <section class="panel materialisation-panel" aria-label="Automatic OneDrive materialisation">
+      <div class="section-heading"><div><p class="eyebrow">ALL ONEDRIVE · AUTOMATIC DETECTION</p><h2>Files becoming directly available</h2></div><span id="material-status" class="status-pill">Establishing baseline</span></div>
+      <p id="material-total" class="muted">Reading source residency across OneDrive…</p>
+      <progress id="material-progress" value="0" max="100" aria-label="All OneDrive source materialisation"></progress>
+      <p id="material-summary" class="muted"></p>
+      <div class="table-scroll"><table><thead><tr><th>Folder with recent activity</th><th>Materialised in last 2 min</th><th>Files</th><th>Directly available</th><th>Last change</th></tr></thead><tbody id="material-folders"></tbody></table></div>
+      <div id="material-files" class="staging-items"></div>
+      <p class="staging-note">Automatically watches the entire OneDrive tree. Lists immediate parent folders with changes observed in the last two minutes; file paths appear below. New, edited and removed files are excluded from transition counts. Allocation growth in unfinished files is a separate estimate and may reflect preallocation. This detects residency changes, not which app requested them. Source sampling follows each metadata scan.</p>
+    </section>
+    <section class="panel copy-panel" aria-label="External copy progress">
+      <div class="section-heading"><div><p class="eyebrow">CONFIGURED DESTINATION COPY</p><h2>Is the copy moving?</h2></div><span id="copy-status" class="status-pill">Waiting for inventory</span></div>
+      <p class="muted">Source materialisation · OneDrive cache into the visible source folder</p>
+      <progress id="source-progress" max="100" value="0" aria-label="Source files materialised in visible OneDrive folder"></progress>
+      <p id="source-volume" class="muted">Waiting for source inventory…</p><p id="source-observed" class="muted"></p>
+      <p class="muted">External SSD · estimated destination data</p>
+      <div class="copy-metrics"><strong id="copy-percent">—</strong><span id="copy-volume">Reading destination…</span><strong id="copy-rate">—</strong><span id="copy-eta">ETA awaits destination growth</span></div>
+      <progress id="copy-progress" max="100" value="0" aria-label="Estimated file bytes present at configured destination"></progress>
+      <p id="copy-files" class="muted">Checking external drive…</p><p id="copy-observed" class="muted"></p>
+      <p class="staging-note">Estimated from matching destination file sizes and allocated storage. Preallocation can overstate copied data; this is not byte verification. No file growth may mean Finder is preparing, waiting for OneDrive, or stalled. Source residency changes can reveal materialisation from local cache, but do not prove Finder initiated it. Finder’s internal preparation percentage is unavailable here.</p>
+      <p id="finder-copy" class="muted"></p>
+      <p id="copy-path" class="root-path"></p>
+    </section>
+    <section class="panel staging-panel" aria-label="Partial downloads"><div class="staging-heading"><div><p class="eyebrow">PARTIAL DOWNLOADS · LIVE STAGING</p><strong id="staging-bytes">—</strong><span id="staging-rate">Watching for growth…</span><p id="staging-files" class="muted">Reading temporary transfer files…</p></div><p class="staging-note">Data arriving before files reach the cache. App-wide activity; temporary names cannot reliably identify 3C, 26C, or other destination folders. Shown separately from completed totals and folder ETAs to avoid double-counting.</p></div><div id="staging-items" class="staging-items"></div></section>
+    <section class="metric-grid" aria-label="Download and storage totals">
+      <article class="metric panel"><span class="metric-label">STILL TO DOWNLOAD</span><strong id="remaining-bytes">—</strong><span id="remaining-files" class="muted">— online-only files</span><div class="metric-mini"><span class="mini-dot cyan"></span>Logical file size remaining</div></article>
+      <article class="metric panel"><span class="metric-label">AVAILABLE FILES</span><strong id="available-files">—</strong><span id="total-files" class="muted">of — files in this scope</span><div class="metric-mini"><span class="mini-dot green"></span><span id="new-completions">Waiting for first comparison</span></div></article>
+      <article class="metric panel storage-card"><span class="metric-label">FREE ON YOUR DISK</span><strong id="disk-free">—</strong><span id="disk-total" class="muted">— total capacity</span><div class="storage-track"><div id="disk-used-fill"></div></div><span id="disk-fit" class="storage-fit">Checking available capacity</span></article>
+    </section>
+    <section class="detail-grid">
+      <article class="panel chart-panel"><div class="panel-header"><div><h2>Availability over time</h2><p class="muted">Visible content + cache · this monitor session</p></div><span id="chart-range" class="chart-range">Collecting samples</span></div><div id="chart" class="chart"><div class="chart-empty">Your progress chart will appear after two scans.</div></div><div class="chart-key"><span class="mini-dot cyan"></span>Local content present <span id="chart-gain" class="chart-gain"></span></div></article>
+      <article class="panel activity-panel"><div class="panel-header"><div><h2>Recent local progress</h2><p class="muted">Cache discoveries and new transfer progress</p></div></div><div id="recent-files" class="recent-list"><p class="empty-copy">Listening for newly available files…</p></div></article>
+    </section>
+    <section class="panel folder-panel"><div class="panel-header folder-heading"><div><h2>Folder progress</h2><p class="muted" id="folder-caption">See where the remaining work is.</p></div><label class="search"><span aria-hidden="true">⌕</span><input id="folder-search" type="search" placeholder="Filter folders" aria-label="Filter folders"></label></div><div class="breadcrumbs" id="breadcrumbs"></div><div class="table-scroll"><table><thead><tr><th>Folder</th><th>Available</th><th>Downloaded / total</th><th>Files remaining</th><th>Time left</th></tr></thead><tbody id="folder-rows"><tr><td colspan="5" class="empty-cell">The initial scan is in progress.</td></tr></tbody></table></div></section>
+    <footer><div><strong>On this Mac. On your terms.</strong><p>Read-only macOS file metadata. No account connection, uploads, or external assets.</p></div><div class="footer-meta"><span id="last-scan">Waiting for first scan</span><span id="root-path" class="root-path"></span><details><summary>How these numbers work</summary><p>Local content includes visible files and matching copies in OneDrive’s hidden cache. Cache allocation is capped at each file’s logical size and matching copies are counted once. Sparse cache files with zero allocated blocks are excluded. Allocation is an estimate, not a byte-integrity check. In-progress staging transfers may still appear in bursts. The ETA uses up to five minutes of observed local-content growth, and disappears after two minutes without progress. Added, changed, deleted, or evicted files are not counted as completed downloads. This shows local availability, not OneDrive upload status or its internal transfer queue. Symlinks are not followed. Scans enumerate metadata without opening file contents.</p></details></div></footer>
+  </main>
+</body>
+</html>

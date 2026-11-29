@@ -1,0 +1,2 @@
+# Python 3.10+ on macOS. No third-party Python packages are required.
+# Uses the Python standard library and macOS built-in /usr/bin/xattr.

@@ -1,0 +1,11 @@
+const assert = require('node:assert/strict');
+const {managedCopyTotals} = require('../copy-progress.js');
+const base = {total_bytes:1000,completed_bytes:200,current_path:'large',current_total_bytes:300,current_bytes:50};
+assert.equal(managedCopyTotals({...base,phase:'copying'}).present,250);
+assert.equal(managedCopyTotals({...base,phase:'verifying committed destination'}).present,500);
+assert.equal(managedCopyTotals({...base,phase:'reading source for checksum'}).present,200);
+assert.equal(managedCopyTotals({...base,phase:'verifying newly written data'}).verified,200);
+assert.equal(managedCopyTotals({...base,current_path:'',active_files:[{phase:'copying',current_total_bytes:100,current_bytes:50},{phase:'verifying newly written data',current_total_bytes:80,current_bytes:1}]}).present,330);
+assert.equal(managedCopyTotals({...base,completed_bytes:1000,phase:'copying'}).presentPercent,100);
+assert.equal(managedCopyTotals({total_bytes:0}).presentPercent,0);
+console.log('7 copy progress checks passed');
