@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 let data = null, scope = '', folder = '', lastRecentKey = '', lastFoldersKey = '', fetching = false, failed = false;
 const fileMode = window.location.protocol === 'file:';
+const demoMode = new URLSearchParams(window.location.search).get('demo') === '1';
 const number = n => new Intl.NumberFormat('en-GB').format(n ?? 0);
 const bytes = n => {
   if (!Number.isFinite(n)) return '—';
@@ -50,10 +51,10 @@ function renderChart(snapshot) {
   let grid = '';
   for (let i = 0; i <= 3; i++) {
     const value = low + (high - low) * i / 3, yy = y(value);
-    grid += `<line x1="${left}" y1="${yy}" x2="${width-right}" y2="${yy}" stroke="#2a394b" stroke-dasharray="3 5"/><text x="${left-12}" y="${yy+4}" text-anchor="end">${escape(bytes(value))}</text>`;
+    grid += `<line x1="${left}" y1="${yy}" x2="${width-right}" y2="${yy}" stroke="var(--chart-grid)" stroke-dasharray="3 5"/><text x="${left-12}" y="${yy+4}" text-anchor="end">${escape(bytes(value))}</text>`;
   }
   const timeText = t => new Date(t * 1000).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
-  $('chart').innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Available file contents over time"><defs><linearGradient id="chart-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#67ddd5" stop-opacity=".2"/><stop offset="100%" stop-color="#67ddd5" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#chart-shade)"/><path d="${line}" stroke="#67ddd5" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="${x(last.at)}" cy="${y(last.available_bytes)}" r="4" fill="#9ef6e8"/><text x="${left}" y="${height-8}">${timeText(first.at)}</text><text x="${width-right}" y="${height-8}" text-anchor="end">${timeText(last.at)}</text></svg>`;
+  $('chart').innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Available file contents over time"><defs><linearGradient id="chart-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--chart-line)" stop-opacity=".2"/><stop offset="100%" stop-color="var(--chart-line)" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#chart-shade)"/><path d="${line}" stroke="var(--chart-line)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="${x(last.at)}" cy="${y(last.available_bytes)}" r="4" fill="var(--chart-point)"/><text x="${left}" y="${height-8}">${timeText(first.at)}</text><text x="${width-right}" y="${height-8}" text-anchor="end">${timeText(last.at)}</text></svg>`;
   set('chart-range', `Last ${Math.max(1, Math.ceil((last.at - first.at) / 60))} min`);
   const gain = last.available_bytes - first.available_bytes;
   set('chart-gain', `${gain >= 0 ? '+' : '−'}${bytes(Math.abs(gain))} net available`);
@@ -147,8 +148,8 @@ function render() {
     $('copy-observed').title = (c.recent || []).map(item => item.path).join('\n');
   }
   const snapshot = data.snapshot;
-  $('scan-button').disabled = data.scanning || fileMode;
-  $('scan-button').hidden = fileMode;
+  $('scan-button').disabled = data.scanning || (fileMode && !demoMode);
+  $('scan-button').hidden = fileMode && !demoMode;
   set('scan-status', data.scanning ? `Scanning${data.scanning_files ? ' · ' + number(data.scanning_files) + ' files' : '…'}` : snapshot ? `Scanned ${since(snapshot.scanned_at)} · ${snapshot.scan_seconds.toFixed(1)}s scan` : 'Waiting for first scan');
   if (!snapshot) {
     if (data.last_error) { $('error-banner').hidden = false; set('error-banner', `Scan failed: ${data.last_error}`); }
@@ -204,7 +205,9 @@ async function poll() {
   if (fetching) return;
   fetching = true;
   try {
-    if (fileMode) {
+    if (demoMode) {
+      data = window.OneDrivePalDemo.monitor();
+    } else if (fileMode) {
       data = await new Promise((resolve, reject) => {
         const script = document.createElement('script');
         script.src = `live-state-v3.js?t=${Date.now()}`;
@@ -220,7 +223,7 @@ async function poll() {
       data = await response.json();
     }
     failed = false;
-    $('connection-dot').classList.add('connected'); set('connection', 'Local monitor live'); render();
+    $('connection-dot').classList.add('connected'); set('connection', demoMode ? 'Synthetic demo' : 'Local monitor live'); render();
   } catch (_) {
     failed = true; $('connection-dot').classList.remove('connected'); set('connection', 'Reconnecting…');
     $('error-banner').hidden = false; set('error-banner', fileMode ? 'The live snapshot is missing or out of date. Keep the monitor process running, or reopen Start Monitor.command.' : 'The local server is not responding. Keep the monitor process running, or reopen Start Monitor.command.');
@@ -238,10 +241,19 @@ document.querySelector('.folder-panel').addEventListener('click', event => {
 });
 $('folder-search').addEventListener('input', () => { if (data?.snapshot) renderFolders(data.snapshot); });
 $('scan-button').addEventListener('click', async () => {
+  if (demoMode) { await poll(); return; }
   $('scan-button').disabled = true;
   try { await fetch('/api/scan', {method:'POST'}); } finally { setTimeout(poll, 200); }
 });
 setInterval(() => { set('clock', new Date().toLocaleTimeString('en-GB')); }, 1000);
+if (demoMode) {
+  document.querySelector('.local-tag').textContent = 'SYNTHETIC DEMO';
+  const note = document.createElement('p');
+  note.className = 'demo-note';
+  note.textContent = 'A little golden hour by the ocean. All folders, files and figures below are synthetic; no account or filesystem is accessed.';
+  document.querySelector('.topbar').after(note);
+  $('scan-button').firstChild.textContent = 'Refresh demo ';
+}
 setInterval(poll, 2000); poll();
 
 function renderManagedCopy(c) {
@@ -265,6 +277,7 @@ function renderManagedCopy(c) {
 }
 let managedPolling = false;
 async function pollManagedCopy() {
+  if (demoMode) { renderManagedCopy(window.OneDrivePalDemo.copy()); return; }
   if (managedPolling) return;
   managedPolling = true;
   const script = document.createElement('script');

@@ -5,6 +5,12 @@
 
 A local macOS dashboard and resumable file copier for OneDrive. Python 3.10+; no third-party packages, account login, uploads, CDN assets or telemetry. Tracks cache, materialisation and copy progress so you can spot problems as they appear. Ideal for backing up data with complicated folder structures.
 
+![OneDrive Pal dashboard in warm gold and pale ocean blue, showing a synthetic file structure](docs/images/dashboard-demo.jpg)
+
+*Golden shaded cat by the ocean: warm gold, cloud white and pale sea blue. All folders, filenames and figures in this browser capture are synthetic.*
+
+Open **`demo.html`** locally to explore the synthetic dashboard. Demo mode does not scan your OneDrive, connect to an account or read live monitor state.
+
 ## 1. The OneDrive sync problem
 
 OneDrive’s legacy hidden-cache problem persisted for roughly four years, from 2022 to 2026. In the case that motivated this tool, **hundreds of GB shown as System Data were already-downloaded files awaiting materialisation**. Making them usable did **not** require equivalent additional free space or another full download. OneDrive Pal helped resolve that substantial recovery problem. [Microsoft’s account of the cache problem](https://techcommunity.microsoft.com/blog/OneDriveBlog/making-mac-onedrive-faster-and-more-reliable/4516506).

@@ -11,3 +11,53 @@
 .materialisation-panel{margin-top:18px;padding:24px 26px}.materialisation-panel h2{margin:5px 0 16px}.materialisation-panel progress{width:100%;height:16px;accent-color:#67ddd5}.materialisation-panel .staging-note{max-width:100%;font-size:.875rem;margin-top:16px}.materialisation-panel .section-heading{flex-wrap:wrap;gap:12px}.material-path{max-width:480px;overflow-wrap:anywhere;white-space:normal}.material-item{overflow-wrap:anywhere;max-width:100%;line-height:1.5}.materialisation-panel .table-scroll{max-height:380px;overflow:auto}
 
 .managed-panel{margin-top:18px;padding:24px 26px}.managed-panel h2{margin:5px 0 16px}.managed-panel progress{width:100%;height:16px;accent-color:#9cb9ff}.managed-panel .staging-note{max-width:100%;font-size:.875rem}.managed-panel .section-heading{flex-wrap:wrap;gap:12px}#managed-file{font-size:.9rem;max-width:100%;overflow-wrap:anywhere}
+
+/* Golden shaded cat by the ocean: warm sunlight, sea glass and cloud white. */
+:root{color-scheme:light;background:#edf5f8;color:#253d4a;
+  --muted:#587180;--cyan:#a97622;--line:#cfdee5;--panel:#ffffff;
+  --gold:#a97622;--gold-light:#e6bd70;--sea:#76aabd;
+  --chart-line:#a97622;--chart-grid:#d6e3e9;--chart-point:#916318}
+body{background:radial-gradient(ellipse at 0 0,#fff1d4 0,transparent 39%),radial-gradient(ellipse at 100% 22%,#dceef5 0,transparent 48%),#edf5f8}
+.brand-mark{width:44px;height:44px;display:flex;align-items:center;transform:none;color:var(--gold)}
+.brand-mark svg{width:44px;height:44px}.brand-light{color:#527b8c}
+.local-tag{border-color:#ddc18b;color:#79551a;background:#fff4dc}
+.live-dot{background:#bb8c37;box-shadow:0 0 0 4px #bb8c3715}
+.live-dot.connected{background:#538b81;box-shadow:0 0 0 4px #538b8115}
+.eyebrow,.metric-label{color:#687e88}.intro{padding-top:32px}
+.button{border-color:#d8bd86;background:#fff4dd;color:#70501c}
+.button:hover{background:#f7e8c7}.segmented{background:#e5eff3}
+.segmented button{color:#577280}.segmented button[aria-pressed=true]{background:#fff7e7;color:#79551a;box-shadow:0 1px 4px #8b703b13}
+.panel{background:linear-gradient(120deg,#ffffff,#f9fcfd);border-color:var(--line);box-shadow:0 8px 28px #486a7d09}
+.hero{border-top:3px solid #d9ad5a}.hero-main{background:linear-gradient(125deg,#fffdf8,#f8fcfd)}
+.eta-box{background:#e9f3f7}.eta-box>strong{color:#365c6d}
+.status-pill{border-color:#c1d7d7;background:#e8f3f0;color:#376c64}
+.status-pill.idle{border-color:#dcc596;background:#fff3da;color:#79551a}
+.percent-sign{color:#8b794e}.progress-heading #percent{color:#76551e}
+.progress-track,.row-track{background:#e0ebef}
+.progress-fill{background:linear-gradient(90deg,#c18d36,#ebc77e);box-shadow:0 0 18px #d4aa5530}
+.progress-details strong{color:#334e5d}.pace-row strong{color:#426f80}
+.measurement-note{color:#587180}.metric-mini{border-color:var(--line);color:#587180}
+.green{background:#6d9f8d}.storage-track{background:#d7e8e8}.storage-track>div{background:#9fbbca}
+.storage-fit,.chart-gain{color:#427768}.storage-fit.tight{color:#976117}
+.chart text{fill:#607d8c}.chart-empty,.empty-copy,.empty-cell{color:#607b89}
+.chart-key,.chart-range{color:#587180}.recent-item{border-color:var(--line)}
+.recent-icon{color:#8c691e}.recent-name{color:#304f5e}.recent-path,.recent-size{color:#587180}
+.search{border-color:#cbdde5;background:#f2f8fb;color:#617f90}
+.search input{color:#304f5e}.search input::placeholder{color:#698390}
+.crumb{color:#8d641c}.crumb.current{color:#304f5e}.crumb-separator{color:#91a5ae}
+th{background:#ecf4f7;color:#557481}td{color:#496775;border-color:var(--line)}
+tbody tr:hover{background:#f8f1e3}.folder-link{color:#304f5e}.folder-icon{color:#bc8a35}
+.row-track>span{background:#c69a49}.banner{background:#fff4de;border-color:#dfc18a;color:#805b20}
+footer{color:#607b89}footer strong{color:#3c5e6e}summary{color:#557481}
+.cache-summary{color:#58796f}.staging-heading #staging-rate{color:#3d7580}
+.staging-note{color:#587180}.staging-item{background:#edf5f8;color:#4a6978;border:1px solid #dae7ed}
+.staging-item strong{color:#72521d}.copy-metrics span{color:#587180}
+.copy-panel .root-path{color:#587180}
+progress{appearance:none;border:none;border-radius:8px;overflow:hidden;background:#e1edf2;accent-color:#b7862d}
+progress::-webkit-progress-bar{background:#e1edf2;border-radius:8px}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#b7862d,#e3bc71);border-radius:8px}
+progress::-moz-progress-bar{background:#b7862d;border-radius:8px}
+#managed-verified-progress::-webkit-progress-value{background:#78a9b8}
+#managed-verified-progress::-moz-progress-bar{background:#78a9b8}
+.demo-note{color:#79551a;background:#fff4df;border:1px solid #dec590;border-radius:8px;padding:11px 16px;margin:20px 0 0;font-size:.82rem;line-height:1.5}
+@media(max-width:720px){.local-tag{letter-spacing:.04em}.brand-mark{width:34px;height:34px;flex:none}}
